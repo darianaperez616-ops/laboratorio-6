@@ -1,0 +1,56 @@
+¿Por qué se divide entre 2 la fórmula de distancia?
+Se divide entre 2 porque el sensor mide el tiempo total que tarda la señal en ir hasta el objeto y regresar. Como se necesita conocer solo la distancia en un solo sentido, se toma la mitad del tiempo medido.
+
+• ¿Qué significa el timeout en pulseIn()? ¿Qué pasa si se omite?
+El timeout en pulseIn() es un límite de tiempo que evita que el programa espere indefinidamente una señal. Si no se establece, el Arduino puede quedarse bloqueado si no recibe el pulso, afectando el funcionamiento del programa.
+
+• Modifica el código para mostrar un 'gráfico de barras' en el LCD proporcional a la distancia.
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+#define TRIG 9
+#define ECHO 10
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+void setup() {
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  
+  lcd.init();
+  lcd.backlight();
+}
+
+void loop() {
+  long duracion;
+  float distancia;
+
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+
+  duracion = pulseIn(ECHO, HIGH, 30000);
+
+  distancia = duracion * 0.034 / 2;
+
+  lcd.setCursor(0,0);
+  lcd.print("Distancia:");
+  lcd.setCursor(0,1);
+
+  int nivel = distancia / 6; // escala distinta
+
+  for (int i = 0; i < nivel && i < 16; i++) {
+    lcd.print("#");
+  }
+
+  delay(500);
+}
+
+• Investiga los pines SDA/SCL de Arduino y explica el protocolo I2C con sus condiciones de
+inicio y parada.
+SDA es la línea encargada de transmitir los datos entre dispositivos, mientras que SCL es la línea que marca el ritmo o sincronización de esos datos. Ambos pines permiten que varios dispositivos se comuniquen con el Arduino usando el protocolo I2C.
+
+En este protocolo, la condición de inicio ocurre cuando la línea de datos cambia de estado alto a bajo mientras la línea de reloj permanece en alto, indicando que comienza la transmisión. La condición de parada ocurre cuando la línea de datos pasa de bajo a alto mientras la línea de reloj está en alto, señalando el final de la comunicación.
